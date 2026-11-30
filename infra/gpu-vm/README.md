@@ -1,7 +1,7 @@
-# GPU host runbook (Vultr A40 or any single CUDA GPU)
+# GPU host runbook (NVIDIA A40 48 GB or any single CUDA GPU)
 
 How to run this sample, and its GPU gates, on one rented CUDA machine. It was
-written for a Vultr Cloud GPU instance with an NVIDIA A40 (48 GB) on Ubuntu
+written for a single NVIDIA A40 48 GB on a GPU cloud of your choice, on Ubuntu
 22.04 or 24.04; any Linux host with one NVIDIA GPU of 24 GB or more works the
 same way. Provisioning a paid instance is a human-approved action.
 
@@ -16,9 +16,8 @@ nvidia-smi
 ```
 
 You should see the GPU, its memory (about 46 GB usable on an A40) and a CUDA
-version of 12.x or newer. If `nvidia-smi` is missing, use the provider's GPU
-image (Vultr ships one with the driver preinstalled) rather than installing a
-driver by hand.
+version of 12.x or newer. If `nvidia-smi` is missing, pick an image with the
+NVIDIA driver preinstalled rather than installing a driver by hand.
 
 ## 2. Install the toolchain
 

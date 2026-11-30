@@ -46,11 +46,11 @@ Out of scope: a web frontend beyond a minimal UI over the API, transcoding, stre
 | `/design` page, theme, command palette, sidebar, health banner | | `app/repo/manifest_store.py`: read/write `video/manifests/<project>.jsonl` (read-modify-write under a per-project `threading.Lock`; single API process is the single writer, documented) |
 | OpenAPI export, `pnpm gen:api`, `pnpm gen:docs`, doctor, setup, CI workflow | | `app/service/clips.py` (generate, lookup, delete), `service/archive.py` (age job with injectable clock), `service/share.py`, `service/jobs.py` (in-process FIFO, one worker thread, one GPU job at a time; not a batch scheduler) |
 | `live_tests/test_b2_connectivity.py` | | `app/runtime/clips.py`, `runtime/projects.py`, `runtime/jobs.py`, `runtime/models.py` |
-| | | `services/api/scripts/wan_archive.py` CLI over the service layer: `generate`, `age [--as-of ISO] [--dry-run]`, `lookup`, `share`, `regenerate`, so the Vultr run and a cron age job need no UI |
+| | | `services/api/scripts/wan_archive.py` CLI over the service layer: `generate`, `age [--as-of ISO] [--dry-run]`, `lookup`, `share`, `regenerate`, so the GPU reference run and a cron age job need no UI |
 | | | `services/api/scripts/gpu_preflight.py` (section 1) |
 | | | `live_tests/test_wan_archive_e2e.py` (section 4, self-test) |
 | | | Web: Library `/` (sample asset explorer scoped to `video/`), Generate `/generate`, Clip detail `/clip?project=&id=`, Archive `/archive` |
-| | | `infra/gpu-vm/README.md`: Vultr A40 runbook (driver check, `uv`/venv, `HF_HOME` on local disk, SSH tunnel to the web UI) |
+| | | `infra/gpu-vm/README.md`: NVIDIA A40 48 GB runbook (driver check, `uv`/venv, `HF_HOME` on local disk, SSH tunnel to the web UI) |
 
 Notes:
 - **Bucket explorer tension.** Deleting a `video/recent/` or `video/archive/` object from the explorer would orphan its manifest entry. The explorer stays; `DELETE /files/{key}` returns `409` with a message pointing to the Library for keys under `video/recent/`, `video/archive/` and `video/manifests/`. Browse, preview and download are unchanged.
@@ -147,7 +147,7 @@ Settings (edit, opens pre-filled): default project (text), default share TTL (Se
 
 ### Self-test (`live_tests/test_wan_archive_e2e.py`, markers `live` and `gpu`)
 
-Runs the real model (`WAN_MODEL`, TI2V-5B on the Vultr A40; the 1.3B model locally for development) at the self-test preset against a B2 test bucket, under a unique project `selftest-<run id>`, in one pass:
+Runs the real model (`WAN_MODEL`, TI2V-5B on a single NVIDIA A40 48 GB; the 1.3B model locally for development) at the self-test preset against a B2 test bucket, under a unique project `selftest-<run id>`, in one pass:
 1. Generate clip A; age with `as_of = now + ARCHIVE_AFTER_DAYS + 1` days; assert A moved to `video/archive/<project>/<yyyy-mm>/`, recent key gone, manifest resolves A to the archive key.
 2. Generate clip B; age with `as_of = now`; assert B stays recent.
 3. For A and B: presigned link returns 200 `video/mp4`; downloaded SHA-256 equals the manifest and object metadata.
