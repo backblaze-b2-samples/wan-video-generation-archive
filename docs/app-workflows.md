@@ -12,6 +12,45 @@ User journeys inside the application.
 - Submits: the API validates against the pinned registry and answers with a queued job. The side panel polls it, showing step N of total and "Waiting for the GPU" while another job runs
 - First run on a fresh host: the job sits at step 0 while the pinned weights download from huggingface.co
 - On success: the page opens the new clip on `/clip` by itself ("Open clip" stays on the job card). On failure: the error is shown on the job, and nothing was written to B2
+
+### Try the Full Workflow
+
+After Quick Start, use this journey to follow one clip through generation,
+sharing, archiving and regeneration:
+
+1. In **Library**, choose **Generate a clip** to open **Generate**. Enter a
+   **Prompt** and a **Project** such as `demo`. Under **Model and settings**,
+   select the available model, **Resolution**, **Frames** and **Steps**.
+   For the validated CUDA preset, use Wan2.2 TI2V-5B, `480p`, `49` frames and
+   `30` steps. Set **Seed** to `42` and **Guidance scale** to `5.0` to make
+   the settings easy to compare later. **Negative prompt** is optional.
+2. Choose **Generate clip**. Follow the job's progress until **Clip** opens
+   automatically, or choose **Open clip** on the completed job. Play the clip
+   and read **Manifest entry**. Keep its project and clip id for lookup.
+3. Choose **Share link**. In **Share this clip**, select a **Link lifetime**,
+   choose **Create link**, then **Copy link**. Open the copied URL in another
+   browser tab before it expires to confirm playback.
+4. Open **Archive** from the sidebar and select the same **Project**. Set
+   **Older than (days)** to `0`, leave **As of** empty and keep
+   **Dry run (report only, move nothing)** on. Choose **Preview**. The clip
+   stays in Recent while its share link is live. To archive it now, turn on
+   **Archive held clips anyway (live links stop working)** and preview again;
+   this explicitly invalidates the existing link when the move runs.
+   Turn **Dry run (report only, move nothing)** off and choose **Archive clips**.
+   Confirm the result says **Moved 1** for a project containing only this clip.
+5. Return to **Library**, select the **Project**, set **Tier** to **Archive**
+   and use **Search clips** (placeholder **Search prompt or clip id**) to find
+   the clip. Open its prompt to return to **Clip**. **Manifest entry** retains
+   its prompt, seed and revision while the output key now starts with
+   `video/archive/`. Library reads the manifest, so the clip remains findable
+   after its object moves.
+6. Choose **Share link**, select a lifetime and choose **Create link** again.
+   Use **Copy link** and open this new URL in another tab to play the archived
+   clip. The previous URL referred to the recent key and no longer works.
+7. On **Clip**, choose **Use these settings**. **Generate** opens with the
+   manifest settings pre-filled. Review them and choose **Generate clip** to
+   create another clip with its own manifest entry, preserving the original.
+
 - See: [Clip Generation](features/clip-generation.md)
 
 ## Find a Clip

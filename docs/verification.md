@@ -387,10 +387,14 @@ bucket in `tests/fakes.py` stands in for B2. Two gates cover the real model and
 run on the GPU host with `services/api/requirements-model.txt` installed:
 
 1. `pnpm gpu:preflight` (`services/api/scripts/gpu_preflight.py`) runs the demo
-   preset (480p, 49 frames, 30 steps, guidance 5.0) on CUDA with CPU offload off,
-   records `torch.cuda.max_memory_allocated()`, and exits non-zero above 24 GiB,
-   re-running with offload on to report whether that brings the peak under. It
-   writes nothing to B2 and prints one row for the README "GPU validation" table.
+   preset (480p, 49 frames, 30 steps, guidance 5.0) on CUDA with CPU offload off
+   and on, recording `torch.cuda.max_memory_allocated()` for both. It passes
+   only when the offload-on peak is at most `--limit-gib` (default 24 GiB,
+   for the 24 GB minimum GPU) and the offload-off peak is below
+   `OFFLOAD_AUTO_BELOW_GB` (40 GB). The default `WAN_CPU_OFFLOAD=auto` enables
+   offload below that threshold, including on a 24 GB card. Both checks are
+   printed, along with JSON and a README table row with both peaks and timings.
+   It writes nothing to the bucket.
    Without CUDA it exits 2 and says so.
 2. `RUN_LIVE_B2_TESTS=1 pnpm test:live:gpu` runs the self-test at the self-test
    preset (`low`, 17 frames, 20 steps) under a unique project
