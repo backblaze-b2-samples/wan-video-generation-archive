@@ -115,8 +115,12 @@ def test_model_requirements_are_bounded_windows() -> None:
 
     assert {"torch", "diffusers", "transformers", "accelerate"} <= names
     assert all(BOUNDED_WINDOW.fullmatch(line) for line in lines), lines
-    diffusers = next(line for line in lines if normalized_name(line) == "diffusers")
-    assert diffusers.startswith("diffusers>=0.35"), "WanPipeline TI2V-5B needs diffusers 0.35+"
+    assert {
+        "torch>=2.15,<2.16",
+        "diffusers>=0.43,<0.44",
+        "transformers>=5.25,<6",
+        "accelerate>=1.16,<2",
+    } <= set(lines), "Model windows must match the validated GPU stack"
 
 
 def test_model_stack_stays_out_of_the_api_lock() -> None:

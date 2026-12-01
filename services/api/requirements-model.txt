@@ -6,10 +6,10 @@
 # fresh GPU host resolves a stack this sample was written against; widen a
 # bound only after re-running `pnpm gpu:preflight` and `pnpm test:live:gpu`.
 # On Linux x86_64, the default torch wheel from PyPI is the CUDA build.
-torch>=2.6,<2.16
-diffusers>=0.35,<0.44
-transformers>=4.51,<6
-accelerate>=1.6,<2
+torch>=2.15,<2.16
+diffusers>=0.43,<0.44
+transformers>=5.25,<6
+accelerate>=1.16,<2
 ftfy>=6.2,<7
 sentencepiece>=0.2,<0.3
 numpy>=1.26,<3

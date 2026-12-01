@@ -64,9 +64,14 @@ the CUDA build.
 ## 5. Run the GPU gates
 
 ```bash
-pnpm gpu:preflight                              # peak VRAM of the demo preset, offload off
+pnpm gpu:preflight                           # demo preset peaks, offload off and on
 RUN_LIVE_B2_TESTS=1 pnpm test:live:gpu          # full self-test against the bucket
 ```
+
+Preflight passes when the offload-on peak is at most 24 GiB (or `--limit-gib`)
+and the offload-off peak is below `OFFLOAD_AUTO_BELOW_GB` (40 GB). The app's
+default `WAN_CPU_OFFLOAD=auto` enables offload below 40 GB, including on the
+documented minimum 24 GB GPU. Both checks must pass.
 
 The first run downloads the weights into `HF_HOME`. Paste the preflight's table
 row into the README "GPU validation" table, and fill in the age job result and

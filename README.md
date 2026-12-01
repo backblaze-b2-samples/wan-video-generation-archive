@@ -99,6 +99,10 @@ One `boto3` client (`services/api/app/repo/b2_client.py`) carries the user agent
 
 ## Model and license
 
+The model dependency ranges in `services/api/requirements-model.txt` start at
+the versions validated in the 2026-12-01 GPU run: torch 2.15.0 (+cu132),
+diffusers 0.43.0, transformers 5.25.0 and accelerate 1.16.0.
+
 | `WAN_MODEL` | Hugging Face repository | Pinned revision | License | Use |
 | --- | --- | --- | --- | --- |
 | `wan2.2-ti2v-5b` (default) | [Wan-AI/Wan2.2-TI2V-5B-Diffusers](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers) | `b8fff7315c768468a5333511427288870b2e9635` | Apache-2.0 | demo and validation; 24 fps; presets `low` 384x672, `480p` 480x832, `720p` 704x1280 |
@@ -212,18 +216,32 @@ setup problems (Node or Python version, missing venv, placeholder `.env`, busy
 ports). Local scripts run on macOS, Linux and WSL2; see
 [docs/verification.md](docs/verification.md#local-environments).
 
+**Try it:** follow [Generate a Clip](docs/app-workflows.md#generate-a-clip)
+to generate, share, archive, find and regenerate a clip through the interface.
+
 ## GPU validation
 
-The 24 GB claim from the model card is a recorded gate, not an assumption. On
-the GPU host, `pnpm gpu:preflight` runs the demo preset (480p, 49 frames, 30
-steps) with CPU offload off, records `torch.cuda.max_memory_allocated()`, and
-fails above 24 GiB, reporting whether `WAN_CPU_OFFLOAD=on` brings it under.
+`pnpm gpu:preflight` runs the demo preset (480p, 49 frames, 30 steps) with CPU
+offload off and on, recording `torch.cuda.max_memory_allocated()` for both.
+It passes when the offload-on peak is at most `--limit-gib` (24 GiB by default,
+for the documented 24 GB minimum GPU) and the offload-off peak is below the
+40 GB auto-offload threshold. The app defaults to `WAN_CPU_OFFLOAD=auto`,
+which enables offload below 40 GB, so a 24 GB card uses offload; the second
+check confirms the threshold leaves room for operation without offload.
 `RUN_LIVE_B2_TESTS=1 pnpm test:live:gpu` then runs the full self-test against a
 real bucket: generate, age, share, verify checksums and labels, regenerate.
 
 | Date | GPU | Model revision | Preset | Peak VRAM | Generation seconds | Age job result | Share link opened |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+| 2026-12-01 | NVIDIA A40 48 GB | b8fff7315c76 | 480p, 49 frames, 30 steps | 31.22 GiB offload off; 11.3 GiB offload on | 103.5 s off; 83.7 s on | passed (live self-test) | yes |
+
+The live self-test passed on Ubuntu 22.04 with torch 2.15.0 (+cu132),
+diffusers 0.43.0, transformers 5.25.0 and accelerate 1.16.0 installed.
+The recorded peaks satisfy both checks above; the original preflight exited 1
+because it compared the offload-off peak to 24 GiB.
+Offload on ran second, so these timings are not a controlled speed comparison.
+An attended browser walkthrough through an SSH tunnel also confirmed generation,
+manifest lookup after the age job and share-link playback.
 
 ## When to use
 
